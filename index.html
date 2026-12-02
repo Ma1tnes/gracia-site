@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Фитнес-клуб «Грация» — Официальный сайт и система записи</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              coral: '#FF5A36',
+              coralDark: '#E04422',
+              amber: '#FF9F1C',
+              slate: '#0F172A',
+              charcoal: '#1E293B',
+              surface: '#F8FAFC',
+            }
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 2.4s ease-in-out infinite',
+            'fade-slide': 'fadeSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'pop-num': 'popNum 0.25s ease-out',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 10px 25px -5px rgba(255, 90, 54, 0.5)' },
+              '50%': { boxShadow: '0 18px 36px -4px rgba(255, 90, 54, 0.8)' },
+            },
+            fadeSlide: {
+              '0%': { opacity: '0', transform: 'translateY(12px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            popNum: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.7' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    .card-hover {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (hover: hover) {
+      .card-hover:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 22px 36px -14px rgba(15, 23, 42, 0.18);
+      }
+    }
+
+    .nav-btn-active {
+      background-color: #FF5A36;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -4px rgba(255, 90, 54, 0.55);
+    }
+
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-surface text-brand-slate antialiased selection:bg-brand-coral selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-brand-slate/95 backdrop-blur-md border-b border-white/10 text-white">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-2 py-3">
+        <button
+          type="button"
+          onclick="navigateTo('home')"
+          class="flex items-center gap-2.5 text-left rounded-2xl p-1 focus:outline-none focus:ring-2 focus:ring-brand-coral group min-w-0"
+          aria-label="Перейти на главную страницу Фитнес-клуба Грация"
+        >
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
+            <img
+              src="media/fitness-logos.png"
+              alt="Логотип фитнес-клуба Грация"
+              onerror="applySvgFallback(this, 'logo')"
+              class="w-full h-full object-contain"
+            />
+          </div>
+          <div class="truncate">
+            <span class="block text-sm sm:text-lg font-extrabold tracking-tight leading-tight truncate">
+              Фитнес-клуб <span class="text-brand-coral">«Грация»</span>
+            </span>
+            <span class="block text-[11px] text-slate-300 font-medium truncate">
+              Групповые и персональные тренировки
+            </span>
+          </div>
+        </button>
+
+        <nav aria-label="Основная навигация" class="hidden lg:flex items-center gap-1.5">
+          <button
+            type="button"
+            data-nav="home"
+            onclick="navigateTo('home')"
+            class="nav-link px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10 cursor-pointer"
+          >
+            Главная
+          </button>
+          <button
+            type="button"
+            data-nav="services"
+            onclick="navigateTo('services')"
+            class="nav-link px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10 cursor-pointer"
+          >
+            Услуги
+          </button>
+          <button
+            type="button"
+            data-nav="signup"
+            onclick="navigateTo('signup')"
+            class="nav-link px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10 cursor-pointer"
+          >
+            Запись на пробное занятие
+          </button>
+        </nav>
+
+        <button
+          id="burger-btn"
+          type="button"
+          onclick="toggleMobileMenu()"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Открыть меню навигации"
+          class="lg:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white transition shrink-0 cursor-pointer"
+        >
+          <svg id="burger-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="burger-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav
+        id="mobile-menu"
+        aria-label="Мобильная навигация"
+        class="hidden lg:hidden pb-3 pt-2 border-t border-white/10 flex flex-col gap-1.5"
+      >
+        <button
+          type="button"
+          data-nav="home"
+          onclick="navigateTo('home')"
+          class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10"
+        >
+          Главная
+        </button>
+        <button
+          type="button"
+          data-nav="services"
+          onclick="navigateTo('services')"
+          class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10"
+        >
+          Услуги
+        </button>
+        <button
+          type="button"
+          data-nav="signup"
+          onclick="navigateTo('signup')"
+          class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-200 hover:bg-white/10"
+        >
+          Запись на пробное занятие
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <section id="view-home" class="page-view animate-fade-slide">
+      <div class="relative bg-brand-slate text-white overflow-hidden">
+        <img
+          src="media/full.jpg"
+          alt="Фитнес-клуб Грация — атмосфера гармонии и энергии"
+          onerror="applySvgFallback(this, 'hero')"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-50"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/45"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div class="max-w-2xl space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/15 text-xs sm:text-sm font-semibold text-amber-300">
+              <span class="w-2 h-2 rounded-full bg-brand-coral animate-ping"></span>
+              <span>Современный фитнес-клуб в центре города</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+              Фитнес-клуб <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-coral to-brand-amber">«Грация»</span>
+            </h1>
+
+            <p class="text-base sm:text-xl text-slate-100 font-medium leading-relaxed">
+              «Движение, которое вдохновляет: раскрой свою грацию, силу и энергию!»
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-3">
+              <button
+                type="button"
+                onclick="navigateTo('signup')"
+                class="px-6 py-4 rounded-2xl bg-brand-coral hover:bg-brand-coralDark active:scale-[0.99] text-white font-extrabold text-sm sm:text-base transition-all animate-pulse-glow text-center cursor-pointer"
+              >
+                Записаться на пробное занятие
+              </button>
+
+              <button
+                type="button"
+                onclick="navigateTo('services')"
+                class="px-6 py-4 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white font-bold text-sm sm:text-base transition-all text-center cursor-pointer"
+              >
+                Перейти на страницу «Услуги» →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-coral">Наши ценности</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-brand-slate mt-1">
+            Преимущества клуба
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm card-hover flex flex-col">
+            <div class="w-12 h-12 rounded-2xl bg-orange-100 text-brand-coral font-black text-lg flex items-center justify-center mb-4">
+              01
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+              Мы — профессионалы с многолетним опытом работы в сфере фитнеса и оказания услуг.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm card-hover flex flex-col">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 font-black text-lg flex items-center justify-center mb-4">
+              02
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+              Мы знаем потребности в фитнесе и прилагаем максимальные усилия для эффективного их удовлетворения, чтобы сделать Ваше пребывание в нашем клубе максимально простым, удобным и приносящим желаемый результат.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm card-hover flex flex-col">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white font-black text-lg flex items-center justify-center mb-4">
+              03
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+              Сотрудничество с широким спектром компаний на рынке товаров и услуг России позволяет нам предложить уникальную программу лояльности для наших клиентов.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="bg-white border-y border-slate-200/80 py-12 sm:py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-brand-coral">Впечатления и атмосфера</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-brand-slate mt-1">
+                Слайдер с отзывами
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                onclick="prevReview()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-coral hover:text-white hover:border-brand-coral text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
+                aria-label="Предыдущий отзыв"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Назад</span>
+              </button>
+              <button
+                type="button"
+                onclick="nextReview()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-coral hover:text-white hover:border-brand-coral text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
+                aria-label="Следующий отзыв"
+              >
+                <span>Вперёд</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="review-slider-touch"
+            class="bg-brand-surface rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden select-none"
+          >
+          </div>
+
+          <div id="review-dots" class="flex items-center justify-center gap-2.5 mt-6" role="tablist" aria-label="Индикаторы слайдера отзывов">
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+        <div class="bg-gradient-to-r from-brand-slate to-brand-charcoal rounded-3xl p-6 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="text-center md:text-left space-y-2">
+            <h3 class="text-xl sm:text-2xl font-extrabold">
+              Выберите направление и рассчитайте абонемент онлайн
+            </h3>
+            <p class="text-slate-300 text-sm sm:text-base">
+              Йога, Стретчинг, Джампинг и Пилатес — точный расчёт на 4–12 занятий в месяц.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="navigateTo('services')"
+            class="w-full md:w-auto shrink-0 px-6 py-4 rounded-2xl bg-brand-amber hover:bg-amber-400 text-brand-slate font-extrabold text-sm sm:text-base transition-colors cursor-pointer"
+          >
+            Перейти к услугам
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-services" class="page-view hidden animate-fade-slide">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
+        <div class="text-center max-w-3xl mx-auto space-y-3">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-orange-100 text-brand-coral font-bold text-xs uppercase tracking-wider">
+            Направления клуба
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-slate">
+            Услуги фитнес-клуба «Грация»
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Ознакомьтесь с популярными программами тренировок и рассчитайте примерную стоимость абонемента на месяц.
+          </p>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        </div>
+
+        <div id="calculator-section" class="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
+          <div class="bg-brand-slate text-white px-5 py-6 sm:px-10 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-brand-amber">Онлайн-калькулятор</span>
+              <h2 class="text-xl sm:text-3xl font-black mt-1">
+                Расчет примерной стоимости абонемента на месяц
+              </h2>
+            </div>
+            <span class="inline-flex items-center gap-2 text-xs sm:text-sm bg-white/10 px-4 py-2 rounded-xl text-slate-200 self-start sm:self-auto">
+              От 4 до 12 занятий в месяц
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <label for="calc-service" class="block text-sm font-bold text-brand-slate mb-2">
+                  1. Выберите услугу
+                </label>
+                <select
+                  id="calc-service"
+                  onchange="calculateSubscription()"
+                  class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3.5 text-sm sm:text-base font-semibold text-brand-slate focus:bg-white focus:border-brand-coral focus:ring-2 focus:ring-brand-coral/25 outline-none transition"
+                >
+                </select>
+              </div>
+
+              <div>
+                <span class="block text-sm font-bold text-brand-slate mb-2.5">
+                  2. Выберите тариф
+                </span>
+                <div class="grid grid-cols-1 gap-3" id="tariff-options">
+                  <label class="tariff-card flex items-start gap-3.5 p-4 rounded-2xl border-2 border-brand-coral bg-orange-50/50 cursor-pointer transition">
+                    <input
+                      type="radio"
+                      name="tariff"
+                      value="profitable"
+                      checked
+                      onchange="calculateSubscription()"
+                      class="mt-1 accent-brand-coral w-4 h-4 shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-brand-slate text-sm sm:text-base">Выгодный</span>
+                        <span id="tariff-rate-profitable" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                          600 руб. / занятие
+                        </span>
+                      </div>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Групповые занятия
+                      </p>
+                    </div>
+                  </label>
+
+                  <label class="tariff-card flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition">
+                    <input
+                      type="radio"
+                      name="tariff"
+                      value="comfortable"
+                      onchange="calculateSubscription()"
+                      class="mt-1 accent-brand-coral w-4 h-4 shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-brand-slate text-sm sm:text-base">Комфортный</span>
+                        <span id="tariff-rate-comfortable" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                          650 руб. / занятие
+                        </span>
+                      </div>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Занятия в мини группах (2–3 человека)
+                      </p>
+                    </div>
+                  </label>
+
+                  <label class="tariff-card flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition">
+                    <input
+                      type="radio"
+                      name="tariff"
+                      value="intensive"
+                      onchange="calculateSubscription()"
+                      class="mt-1 accent-brand-coral w-4 h-4 shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-brand-slate text-sm sm:text-base">Усиленный</span>
+                        <span id="tariff-rate-intensive" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-brand-coral">
+                          700 руб. / занятие
+                        </span>
+                      </div>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Индивидуальные занятия с персональным тренером
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="calc-sessions-range" class="text-sm font-bold text-brand-slate">
+                    3. Количество занятий на месяц (от 4 до 12)
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="changeSessions(-1)"
+                      aria-label="Уменьшить количество занятий"
+                      class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-coral hover:text-white font-extrabold text-brand-slate transition cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="calc-sessions-number"
+                      type="number"
+                      min="4"
+                      max="12"
+                      value="8"
+                      onchange="syncSessionsFromNumber(this.value)"
+                      aria-label="Число занятий в месяц"
+                      class="w-16 h-9 text-center rounded-xl border border-slate-300 font-extrabold text-brand-slate text-sm focus:border-brand-coral outline-none"
+                    />
+                    <button
+                      type="button"
+                      onclick="changeSessions(1)"
+                      aria-label="Увеличить количество занятий"
+                      class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-coral hover:text-white font-extrabold text-brand-slate transition cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <input
+                  id="calc-sessions-range"
+                  type="range"
+                  min="4"
+                  max="12"
+                  step="1"
+                  value="8"
+                  oninput="syncSessionsFromRange(this.value)"
+                  class="w-full accent-brand-coral cursor-pointer h-2.5 bg-slate-200 rounded-lg"
+                />
+                <div class="flex justify-between text-xs text-slate-400 font-semibold mt-1.5">
+                  <span>4 занятия</span>
+                  <span>6</span>
+                  <span>8</span>
+                  <span>10</span>
+                  <span>12 занятий</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-brand-slate text-white rounded-3xl p-6 sm:p-8 space-y-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Итоговая стоимость абонемента на месяц
+                </span>
+                <div id="calc-total-price" class="text-3xl sm:text-5xl font-black text-brand-amber mt-2">
+                  4 800 руб.
+                </div>
+                <div id="calc-formula-box" class="mt-3 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm font-mono text-slate-200">
+                  Формула: 600 руб. × 8 = 4 800 руб.
+                </div>
+              </div>
+
+              <div class="border-t border-white/10 pt-4 space-y-2.5 text-xs sm:text-sm">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">Услуга:</span>
+                  <span id="summary-service" class="font-bold text-right">Йога</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">Тариф:</span>
+                  <span id="summary-tariff" class="font-bold text-right">Выгодный</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">Стоимость 1 занятия:</span>
+                  <span id="summary-unit-price" class="font-bold text-right">600 руб.</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">Количество занятий:</span>
+                  <span id="summary-sessions" class="font-bold text-right">8</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="bookSelectedService()"
+                class="w-full py-4 px-5 rounded-2xl bg-brand-coral hover:bg-brand-coralDark text-white font-extrabold text-sm sm:text-base shadow-lg shadow-brand-coral/30 transition cursor-pointer"
+              >
+                Записаться по выбранному направлению
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-signup" class="page-view hidden animate-fade-slide">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-orange-100 text-brand-coral font-bold text-xs uppercase tracking-wider">
+            Первое знакомство с клубом
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-black text-brand-slate">
+            Запись на пробное занятие
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Заполните контактные данные и выберите интересующее направление — администратор свяжется с вами для согласования удобного времени.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-5 sm:p-10">
+          <div id="signup-success-box" class="hidden mb-6 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 sm:p-5 text-emerald-900">
+            <div class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div class="text-sm">
+                <p class="font-extrabold text-base">Вы успешно записаны на пробное занятие!</p>
+                <p id="signup-success-details" class="text-emerald-800 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <form id="trial-signup-form" novalidate class="space-y-5">
+            <div>
+              <label for="fio-input" class="block text-sm font-bold text-brand-slate mb-1.5">
+                ФИО <span class="text-brand-coral">*</span>
+              </label>
+              <input
+                id="fio-input"
+                name="fio"
+                type="text"
+                placeholder="Смирнова Елена Викторовна"
+                autocomplete="name"
+                oninput="validateField('fio')"
+                class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base text-brand-slate focus:bg-white focus:border-brand-coral focus:ring-2 focus:ring-brand-coral/20 outline-none transition"
+              />
+              <p id="error-fio" class="hidden mt-1.5 text-xs sm:text-sm font-medium text-red-600"></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="phone-input" class="block text-sm font-bold text-brand-slate mb-1.5">
+                  Телефон <span class="text-brand-coral">*</span>
+                </label>
+                <input
+                  id="phone-input"
+                  name="phone"
+                  type="tel"
+                  placeholder="+7(916)-555-35-35"
+                  autocomplete="tel"
+                  oninput="formatAndValidatePhone(this)"
+                  class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base text-brand-slate focus:bg-white focus:border-brand-coral focus:ring-2 focus:ring-brand-coral/20 outline-none transition"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">Формат: +7(XXX)-XXX-XX-XX</p>
+                <p id="error-phone" class="hidden mt-1 text-xs sm:text-sm font-medium text-red-600"></p>
+              </div>
+
+              <div>
+                <label for="email-input" class="block text-sm font-bold text-brand-slate mb-1.5">
+                  Адрес электронной почты <span class="text-brand-coral">*</span>
+                </label>
+                <input
+                  id="email-input"
+                  name="email"
+                  type="email"
+                  placeholder="elena.smirnova@mail.ru"
+                  autocomplete="email"
+                  oninput="validateField('email')"
+                  class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base text-brand-slate focus:bg-white focus:border-brand-coral focus:ring-2 focus:ring-brand-coral/20 outline-none transition"
+                />
+                <p id="error-email" class="hidden mt-1.5 text-xs sm:text-sm font-medium text-red-600"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="service-select" class="block text-sm font-bold text-brand-slate mb-1.5">
+                Выбор услуги <span class="text-brand-coral">*</span>
+              </label>
+              <select
+                id="service-select"
+                name="service"
+                onchange="validateField('service')"
+                class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base text-brand-slate focus:bg-white focus:border-brand-coral focus:ring-2 focus:ring-brand-coral/20 outline-none transition"
+              >
+                <option value="">— Выберите услугу —</option>
+                <option value="Йога">Йога</option>
+                <option value="Стретчинг">Стретчинг</option>
+                <option value="Джампинг">Джампинг</option>
+                <option value="Пилатес">Пилатес</option>
+              </select>
+              <p id="error-service" class="hidden mt-1.5 text-xs sm:text-sm font-medium text-red-600"></p>
+            </div>
+
+            <div>
+              <label class="flex items-start gap-3 cursor-pointer select-none">
+                <input
+                  id="policy-checkbox"
+                  name="policy"
+                  type="checkbox"
+                  onchange="validateField('policy')"
+                  class="mt-1 w-4 h-4 rounded accent-brand-coral shrink-0 cursor-pointer"
+                />
+                <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Я согласен с
+                  <button
+                    type="button"
+                    onclick="togglePolicyModal(true)"
+                    class="text-brand-coral font-bold underline hover:text-brand-coralDark cursor-pointer"
+                  >
+                    политикой клуба
+                  </button>
+                  и обработкой персональных данных <span class="text-brand-coral">*</span>
+                </span>
+              </label>
+              <p id="error-policy" class="hidden mt-1.5 text-xs sm:text-sm font-medium text-red-600"></p>
+            </div>
+
+            <div class="pt-2">
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-brand-coral hover:bg-brand-coralDark active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-brand-coral/30 transition cursor-pointer"
+              >
+                Записаться
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-brand-slate text-slate-300 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+              <img
+                src="media/fitness-logos.png"
+                alt="Логотип фитнес-клуба Грация"
+                onerror="applySvgFallback(this, 'logo')"
+                class="w-full h-full object-contain"
+              />
+            </div>
+            <div class="text-lg font-extrabold text-white">
+              Фитнес-клуб <span class="text-brand-coral">«Грация»</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Индивидуальные и групповые занятия по направлениям Йога, Стретчинг, Джампинг и Пилатес. Профессиональный подход и уникальная программа лояльности.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-white">
+            Контактная информация
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex items-start gap-2">
+              <span class="text-brand-amber font-bold shrink-0">Адрес:</span>
+              <span>г. Барнаул, ул. Спортивная, д. 14, стр. 2</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-brand-amber font-bold shrink-0">Телефон:</span>
+              <a href="tel:+73857654321" class="hover:text-white transition">+7(385)-765-43-21</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-brand-amber font-bold shrink-0">E-mail:</span>
+              <a href="mailto:info@gracia-fitness.ru" class="hover:text-white transition">info@gracia-fitness.ru</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-white">
+            Разделы сайта
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition cursor-pointer">
+              Главная
+            </button>
+            <button type="button" onclick="navigateTo('services')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition cursor-pointer">
+              Услуги
+            </button>
+            <button type="button" onclick="navigateTo('signup')" class="px-3 py-2 rounded-xl bg-brand-coral hover:bg-brand-coralDark text-xs font-semibold text-white transition cursor-pointer">
+              Запись на пробное занятие
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <span>© 2026 Фитнес-клуб «Грация». Все права защищены.</span>
+        <span>Режим работы: ежедневно с 07:00 до 23:00</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="policy-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-brand-slate">Политика фитнес-клуба «Грация»</h3>
+        <button type="button" onclick="togglePolicyModal(false)" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label="Закрыть модальное окно">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Отправляя заявку на пробное занятие, клиент подтверждает согласие на обработку персональных данных (ФИО, номер телефона, адрес электронной почты) в целях записи на тренировку, консультирования по видам абонементов и соблюдения правил внутреннего распорядка фитнес-клуба «Грация».
+      </p>
+      <div class="flex justify-end">
+        <button type="button" onclick="togglePolicyModal(false)" class="px-5 py-2.5 rounded-xl bg-brand-slate text-white text-xs sm:text-sm font-bold hover:bg-brand-charcoal transition cursor-pointer">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gracia_trial_bookings_db_v2';
+
+    const SERVICES = [
+      {
+        id: 'yoga',
+        serviceDbId: 1,
+        name: 'Йога',
+        startPriceText: 'от 600 руб.',
+        image: 'media/yoga_first.jpg',
+        fallbackKey: 'yoga',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        description: 'Занятие включает силовые и растягивающие асаны, дыхательные упражнения, элементы медитации. Способствует укреплению всех групп мышц, повышает гибкость тела, гармонизирует эмоциональное состояние, делает человека более внимательным и собранным. Помогает быстрее восстанавливаться после силовых тренировок и приводит к улучшению силовых показателей.',
+        tariffs: {
+          profitable: 600,
+          comfortable: 650,
+          intensive: 700
+        }
+      },
+      {
+        id: 'stretching',
+        serviceDbId: 2,
+        name: 'Стретчинг',
+        startPriceText: 'от 500 руб.',
+        image: 'media/1.jpg',
+        fallbackKey: 'stretching',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        description: 'Стретчинг (Stretching) – это комплекс упражнений, направленных на интенсивную растяжку связок, а также всех групп мышц, повышение их эластичности, чувствительности и тонуса.',
+        tariffs: {
+          profitable: 500,
+          comfortable: 550,
+          intensive: 600
+        }
+      },
+      {
+        id: 'jumping',
+        serviceDbId: 3,
+        name: 'Джампинг',
+        startPriceText: 'от 650 руб.',
+        image: 'media/Jumping-Party.jpg',
+        fallbackKey: 'jumping',
+        badgeClass: 'bg-orange-100 text-brand-coral',
+        description: 'Джампинг (Jumping) — это система кардиотренировок на минибатутах, где под зажигательную музыку спокойные шаги с элементами танцевальных движений чередуются с интенсивными спринтами и высокими прыжками. За счёт таких интервалов пульс остаётся высоким на протяжении всего занятия, а человек не нуждается в отдыхе и тратит много калорий.',
+        tariffs: {
+          profitable: 650,
+          comfortable: 700,
+          intensive: 750
+        }
+      },
+      {
+        id: 'pilates',
+        serviceDbId: 4,
+        name: 'Пилатес',
+        startPriceText: 'от 560 руб.',
+        image: 'media/pilates.jpg',
+        fallbackKey: 'pilates',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        description: 'Пилатес — система упражнений, направленных на детальную проработку мышц тела включая мелкие, не участвующие в обычных упражнениях, увеличение подвижности суставов, позвоночника и эластичности связок.',
+        tariffs: {
+          profitable: 560,
+          comfortable: 600,
+          intensive: 660
+        }
+      }
+    ];
+
+    const TARIFF_META = {
+      profitable: {
+        name: 'Выгодный',
+        desc: 'Групповые занятия'
+      },
+      comfortable: {
+        name: 'Комфортный',
+        desc: 'Занятия в мини группах (2–3 человека)'
+      },
+      intensive: {
+        name: 'Усиленный',
+        desc: 'Индивидуальные занятия с персональным тренером'
+      }
+    };
+
+    const REVIEWS = [
+      {
+        name: 'Алина Ковалёва',
+        serviceTag: 'Джампинг • 7 месяцев в клубе',
+        photo: 'media/553.jpg',
+        fallbackKey: 'jumping',
+        quote: '«Занятия на мини-батутах в „Грации“ — это чистый восторг! Тренер задаёт невероятный темп, усталость после работы снимает как рукой, а выносливость выросла в разы.»'
+      },
+      {
+        name: 'Виктория Орлова',
+        serviceTag: 'Йога и баланс • 1 год в клубе',
+        photo: 'media/v75tj7zh023efjvx5swl4dm495k501sz.jpg',
+        fallbackKey: 'yoga',
+        quote: '«Очень светлые залы, внимательные инструкторы и дружелюбная атмосфера. Уже через месяц регулярной йоги ушла скованность в спине и улучшился сон.»'
+      },
+      {
+        name: 'Игорь и Дарья Сафоновы',
+        serviceTag: 'Стретчинг в мини-группе • 5 месяцев',
+        photo: 'media/istockphoto-1324181858-612x612.jpg',
+        fallbackKey: 'stretching',
+        quote: '«Выбрали тариф „Комфортный“ для занятий в мини-группе. Преподаватель уделяет внимание каждому, растяжка проходит безопасно, плавно и с отличным результатом.»'
+      },
+      {
+        name: 'Максим Громов',
+        serviceTag: 'Пилатес • 9 месяцев в клубе',
+        photo: 'media/istockphoto-1364931588-612x612.jpg',
+        fallbackKey: 'pilates',
+        quote: '«Пилатес в „Грации“ помог укрепить глубокие мышцы корпуса и восстановиться после беговых нагрузок. Отдельное спасибо администраторам за удобный подбор абонемента!»'
+      }
+    ];
+
+    let currentReviewIndex = 0;
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    function applySvgFallback(imgElement, type) {
+      if (!imgElement || imgElement.dataset.fallbackApplied === 'true') return;
+      imgElement.dataset.fallbackApplied = 'true';
+
+      const svgMap = {
+        logo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#FFF7ED"/><circle cx="60" cy="40" r="14" fill="#FF5A36"/><path d="M35 84 Q60 46 85 84" stroke="#FF9F1C" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M26 64 L94 64" stroke="#0F172A" stroke-width="8" stroke-linecap="round"/></svg>`,
+        hero: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF5A36"/><stop offset="100%" stop-color="#FF9F1C"/></linearGradient></defs><rect width="1200" height="600" fill="#0F172A"/><circle cx="950" cy="180" r="220" fill="url(#g)" fill-opacity="0.35"/><circle cx="240" cy="480" r="260" fill="#FF5A36" fill-opacity="0.22"/></svg>`,
+        yoga: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="#ECFDF5"/><circle cx="480" cy="80" r="55" fill="#A7F3D0"/><circle cx="300" cy="105" r="26" fill="#059669"/><path d="M300 138 L300 225 M300 162 L210 205 M300 162 L390 205 M300 225 L220 272 M300 225 L380 272" stroke="#065F46" stroke-width="14" stroke-linecap="round" fill="none"/><text x="300" y="330" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#065F46">ЙОГА • media/yoga_first.jpg</text></svg>`,
+        stretching: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="#EEF2FF"/><circle cx="120" cy="85" r="50" fill="#C7D2FE"/><circle cx="235" cy="165" r="24" fill="#4338CA"/><path d="M150 255 L260 195 L445 255 M260 195 L340 120" stroke="#4F46E5" stroke-width="14" stroke-linecap="round" fill="none"/><text x="300" y="330" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#3730A3">СТРЕТЧИНГ • media/1.jpg</text></svg>`,
+        jumping: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="#FFF7ED"/><circle cx="490" cy="90" r="52" fill="#FED7AA"/><circle cx="300" cy="85" r="24" fill="#FF5A36"/><path d="M300 115 L285 190 L235 230 M285 190 L355 225 M300 135 L225 105 M300 135 L375 100" stroke="#0F172A" stroke-width="14" stroke-linecap="round" fill="none"/><ellipse cx="300" cy="272" rx="135" ry="14" fill="#FF5A36"/><text x="300" y="330" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#9A3412">ДЖАМПИНГ • media/Jumping-Party.jpg</text></svg>`,
+        pilates: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="#FFFBEB"/><circle cx="115" cy="80" r="48" fill="#FDE68A"/><circle cx="215" cy="195" r="24" fill="#D97706"/><path d="M240 212 Q310 175 415 228 M290 195 L370 135" stroke="#B45309" stroke-width="14" stroke-linecap="round" fill="none"/><text x="300" y="330" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#92400E">ПИЛАТЕС • media/pilates.jpg</text></svg>`
+      };
+
+      const selectedSvg = svgMap[type] || svgMap.yoga;
+      imgElement.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(selectedSvg);
+    }
+
+    function navigateTo(viewName) {
+      document.querySelectorAll('.page-view').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('animate-fade-slide');
+        void target.offsetWidth;
+        target.classList.add('animate-fade-slide');
+      }
+
+      document.querySelectorAll('.nav-link').forEach((btn) => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('nav-btn-active');
+        } else {
+          btn.classList.remove('nav-btn-active');
+        }
+      });
+
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('burger-btn');
+      const iconOpen = document.getElementById('burger-icon-open');
+      const iconClose = document.getElementById('burger-icon-close');
+
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      } else {
+        closeMobileMenu();
+      }
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('burger-btn');
+      const iconOpen = document.getElementById('burger-icon-open');
+      const iconClose = document.getElementById('burger-icon-close');
+
+      if (menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      }
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const calcSelect = document.getElementById('calc-service');
+
+      if (grid) {
+        grid.innerHTML = SERVICES.map((service) => `
+          <article class="bg-white rounded-3xl overflow-hidden border border-slate-200/85 shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <div class="relative h-52 sm:h-60 bg-slate-100 overflow-hidden">
+                <img
+                  src="${service.image}"
+                  alt="${service.name} — фитнес-клуб Грация"
+                  onerror="applySvgFallback(this, '${service.fallbackKey}')"
+                  class="w-full h-full object-cover"
+                />
+                <span class="absolute top-3.5 right-3.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-md ${service.badgeClass}">
+                  ${service.startPriceText}
+                </span>
+              </div>
+
+              <div class="p-5 sm:p-6 space-y-2.5">
+                <h3 class="text-xl sm:text-2xl font-black text-brand-slate">${service.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  ${service.description}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5 sm:px-6 sm:pb-6 pt-1 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onclick="selectServiceInCalculator('${service.id}')"
+                class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-brand-slate hover:text-white text-brand-slate font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                Рассчитать абонемент
+              </button>
+              <button
+                type="button"
+                onclick="quickBookService('${service.name}')"
+                class="py-3 px-4 rounded-xl bg-orange-50 hover:bg-brand-coral hover:text-white text-brand-coral font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                Пробное занятие
+              </button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      if (calcSelect) {
+        calcSelect.innerHTML = SERVICES.map((s) => `
+          <option value="${s.id}">${s.name} (${s.startPriceText})</option>
+        `).join('');
+      }
+    }
+
+    function selectServiceInCalculator(serviceId) {
+      const calcSelect = document.getElementById('calc-service');
+      if (calcSelect) {
+        calcSelect.value = serviceId;
+        calculateSubscription();
+        document.getElementById('calculator-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function quickBookService(serviceName) {
+      const signupSelect = document.getElementById('service-select');
+      if (signupSelect) {
+        signupSelect.value = serviceName;
+        validateField('service');
+      }
+      navigateTo('signup');
+    }
+
+    function clampSessions(val) {
+      const num = parseInt(val, 10);
+      if (isNaN(num)) return 4;
+      return Math.min(12, Math.max(4, num));
+    }
+
+    function syncSessionsFromRange(val) {
+      const clamped = clampSessions(val);
+      document.getElementById('calc-sessions-number').value = clamped;
+      calculateSubscription();
+    }
+
+    function syncSessionsFromNumber(val) {
+      const clamped = clampSessions(val);
+      document.getElementById('calc-sessions-number').value = clamped;
+      document.getElementById('calc-sessions-range').value = clamped;
+      calculateSubscription();
+    }
+
+    function changeSessions(delta) {
+      const current = clampSessions(document.getElementById('calc-sessions-number').value);
+      syncSessionsFromNumber(current + delta);
+    }
+
+    function calculateSubscription() {
+      const serviceId = document.getElementById('calc-service').value;
+      const sessions = clampSessions(document.getElementById('calc-sessions-number').value);
+      const selectedRadio = document.querySelector('input[name="tariff"]:checked');
+      const tariffKey = selectedRadio ? selectedRadio.value : 'profitable';
+
+      const service = SERVICES.find((s) => s.id === serviceId) || SERVICES[0];
+      const unitPrice = service.tariffs[tariffKey];
+      const totalPrice = unitPrice * sessions;
+
+      document.getElementById('tariff-rate-profitable').textContent = `${service.tariffs.profitable} руб. / занятие`;
+      document.getElementById('tariff-rate-comfortable').textContent = `${service.tariffs.comfortable} руб. / занятие`;
+      document.getElementById('tariff-rate-intensive').textContent = `${service.tariffs.intensive} руб. / занятие`;
+
+      document.querySelectorAll('.tariff-card').forEach((card) => {
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio && radio.checked) {
+          card.classList.remove('border-slate-200', 'bg-white');
+          card.classList.add('border-2', 'border-brand-coral', 'bg-orange-50/50');
+        } else {
+          card.classList.remove('border-2', 'border-brand-coral', 'bg-orange-50/50');
+          card.classList.add('border', 'border-slate-200', 'bg-white');
+        }
+      });
+
+      const totalEl = document.getElementById('calc-total-price');
+      totalEl.textContent = `${totalPrice.toLocaleString('ru-RU')} руб.`;
+      totalEl.classList.remove('animate-pop-num');
+      void totalEl.offsetWidth;
+      totalEl.classList.add('animate-pop-num');
+
+      document.getElementById('calc-formula-box').textContent =
+        `Формула: ${unitPrice} руб. × ${sessions} = ${totalPrice.toLocaleString('ru-RU')} руб.`;
+
+      document.getElementById('summary-service').textContent = service.name;
+      document.getElementById('summary-tariff').textContent = TARIFF_META[tariffKey].name;
+      document.getElementById('summary-unit-price').textContent = `${unitPrice} руб.`;
+      document.getElementById('summary-sessions').textContent = `${sessions}`;
+    }
+
+    function bookSelectedService() {
+      const serviceId = document.getElementById('calc-service').value;
+      const service = SERVICES.find((s) => s.id === serviceId);
+      if (service) {
+        quickBookService(service.name);
+      } else {
+        navigateTo('signup');
+      }
+    }
+
+    function renderReviewSlider() {
+      const container = document.getElementById('review-slider-touch');
+      const dotsContainer = document.getElementById('review-dots');
+      if (!container || !dotsContainer) return;
+
+      const item = REVIEWS[currentReviewIndex];
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          <div class="md:col-span-5 h-56 sm:h-72 md:h-auto bg-slate-200 relative overflow-hidden">
+            <img
+              src="${item.photo}"
+              alt="Занятия в фитнес-клубе Грация — ${item.name}"
+              onerror="applySvgFallback(this, '${item.fallbackKey}')"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-brand-coral text-xs font-bold">
+                  ${item.serviceTag}
+                </span>
+                <span class="text-amber-400 text-base tracking-wider" aria-label="Рейтинг 5 из 5">★★★★★</span>
+              </div>
+              <blockquote class="text-slate-700 text-sm sm:text-lg leading-relaxed italic font-medium">
+                ${item.quote}
+              </blockquote>
+            </div>
+            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
+              <div>
+                <div class="font-extrabold text-brand-slate text-base">${item.name}</div>
+                <div class="text-xs text-slate-500">Клиент фитнес-клуба «Грация»</div>
+              </div>
+              <span class="text-xs font-bold text-slate-400">
+                ${currentReviewIndex + 1} / ${REVIEWS.length}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      dotsContainer.innerHTML = REVIEWS.map((_, idx) => {
+        const active = idx === currentReviewIndex;
+        return `
+          <button
+            type="button"
+            onclick="goToReview(${idx})"
+            aria-label="Перейти к отзыву ${idx + 1}"
+            class="h-2.5 rounded-full transition-all cursor-pointer ${
+              active ? 'w-8 bg-brand-coral' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function prevReview() {
+      currentReviewIndex = (currentReviewIndex - 1 + REVIEWS.length) % REVIEWS.length;
+      renderReviewSlider();
+    }
+
+    function nextReview() {
+      currentReviewIndex = (currentReviewIndex + 1) % REVIEWS.length;
+      renderReviewSlider();
+    }
+
+    function goToReview(idx) {
+      currentReviewIndex = idx;
+      renderReviewSlider();
+    }
+
+    function initSliderSwipe() {
+      const sliderEl = document.getElementById('review-slider-touch');
+      if (!sliderEl) return;
+
+      sliderEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      sliderEl.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 40) {
+          if (diff > 0) {
+            nextReview();
+          } else {
+            prevReview();
+          }
+        }
+      }, { passive: true });
+    }
+
+    function formatAndValidatePhone(input) {
+      let digits = input.value.replace(/\D/g, '');
+      if (digits.startsWith('7') || digits.startsWith('8')) {
+        digits = digits.slice(1);
+      }
+      digits = digits.slice(0, 10);
+
+      if (input.value === '') {
+        input.value = '';
+        validateField('phone');
+        return;
+      }
+
+      let res = '+7';
+      if (digits.length > 0) res += '(' + digits.slice(0, 3);
+      if (digits.length >= 3) res += ')';
+      if (digits.length > 3) res += '-' + digits.slice(3, 6);
+      if (digits.length > 6) res += '-' + digits.slice(6, 8);
+      if (digits.length > 8) res += '-' + digits.slice(8, 10);
+
+      input.value = res;
+      validateField('phone');
+    }
+
+    function validateField(field) {
+      let valid = true;
+      let msg = '';
+      let inputEl = null;
+      const errorEl = document.getElementById(`error-${field}`);
+
+      if (field === 'fio') {
+        inputEl = document.getElementById('fio-input');
+        const val = inputEl.value.trim();
+        const cyrillicOnlyRegex = /^[А-ЯЁа-яё\s]+$/;
+        const words = val.split(/\s+/).filter(Boolean);
+
+        if (!val) {
+          valid = false;
+          msg = 'Поле «ФИО» обязательно для заполнения.';
+        } else if (!cyrillicOnlyRegex.test(val)) {
+          valid = false;
+          msg = 'Допускаются только символы кириллицы и пробелы.';
+        } else if (words.length < 2) {
+          valid = false;
+          msg = 'Укажите минимум фамилию и имя (не менее 2 слов).';
+        }
+      } else if (field === 'phone') {
+        inputEl = document.getElementById('phone-input');
+        const val = inputEl.value.trim();
+        const phoneRegex = /^\+7\(\d{3}\)-\d{3}-\d{2}-\d{2}$/;
+
+        if (!val) {
+          valid = false;
+          msg = 'Поле «Телефон» обязательно для заполнения.';
+        } else if (!phoneRegex.test(val)) {
+          valid = false;
+          msg = 'Введите номер телефона строго в формате +7(XXX)-XXX-XX-XX.';
+        }
+      } else if (field === 'email') {
+        inputEl = document.getElementById('email-input');
+        const val = inputEl.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        if (!val) {
+          valid = false;
+          msg = 'Поле «Адрес электронной почты» обязательно для заполнения.';
+        } else if (!emailRegex.test(val)) {
+          valid = false;
+          msg = 'Введите корректный адрес электронной почты (например, client@mail.ru).';
+        }
+      } else if (field === 'service') {
+        inputEl = document.getElementById('service-select');
+        if (!inputEl.value) {
+          valid = false;
+          msg = 'Выберите услугу для пробного занятия.';
+        }
+      } else if (field === 'policy') {
+        inputEl = document.getElementById('policy-checkbox');
+        if (!inputEl.checked) {
+          valid = false;
+          msg = 'Необходимо отметить согласие с политикой клуба.';
+        }
+      }
+
+      if (errorEl) {
+        if (!valid) {
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        } else {
+          errorEl.textContent = '';
+          errorEl.classList.add('hidden');
+        }
+      }
+
+      if (inputEl && inputEl.type !== 'checkbox') {
+        if (!valid) {
+          inputEl.classList.remove('border-slate-300');
+          inputEl.classList.add('border-red-500', 'bg-red-50/40');
+        } else {
+          inputEl.classList.remove('border-red-500', 'bg-red-50/40');
+          inputEl.classList.add('border-slate-300');
+        }
+      }
+
+      return valid;
+    }
+
+    function handleSignupSubmit(e) {
+      e.preventDefault();
+
+      const fields = ['fio', 'phone', 'email', 'service', 'policy'];
+      const isFormValid = fields.map((f) => validateField(f)).every(Boolean);
+
+      if (!isFormValid) {
+        document.getElementById('signup-success-box').classList.add('hidden');
+        return;
+      }
+
+      const selectedServiceName = document.getElementById('service-select').value;
+      const matchedService = SERVICES.find((s) => s.name === selectedServiceName);
+
+      const newRecord = {
+        booking_id: Date.now(),
+        client_full_name: document.getElementById('fio-input').value.trim(),
+        phone: document.getElementById('phone-input').value.trim(),
+        email: document.getElementById('email-input').value.trim(),
+        service_id: matchedService ? matchedService.serviceDbId : 1,
+        service_title: selectedServiceName,
+        policy_agreed: true,
+        created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      };
+
+      const records = loadBookings();
+      records.unshift(newRecord);
+      saveBookings(records);
+
+      fetch('save_booking.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newRecord)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.ok) {
+          console.log('✅ Сохранено в MySQL, ID:', res.booking_id);
+        } else {
+          console.error('❌ Ошибка MySQL:', res);
+        }
+      })
+      .catch(err => console.error('❌ Ошибка сети:', err));
+
+      const successBox = document.getElementById('signup-success-box');
+      const successDetails = document.getElementById('signup-success-details');
+      successDetails.textContent = `Клиент: ${newRecord.client_full_name} • Услуга: «${newRecord.service_title}» • Телефон: ${newRecord.phone}`;
+      successBox.classList.remove('hidden');
+
+      document.getElementById('trial-signup-form').reset();
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveBookings(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+      }
+    }
+
+    function togglePolicyModal(show) {
+      const modal = document.getElementById('policy-modal');
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderServices();
+      calculateSubscription();
+      renderReviewSlider();
+      initSliderSwipe();
+      navigateTo('home');
+
+      const form = document.getElementById('trial-signup-form');
+      if (form) {
+        form.addEventListener('submit', handleSignupSubmit);
+      }
+    });
+  </script>
+</body>
+</html>
